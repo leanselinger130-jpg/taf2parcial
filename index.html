@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tópicos Avanzados en Finanzas – 2do Parcial</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --text:#1c2333; --muted:#5b6478; --border:#dfe4ee;
+    --primary:#0f766e; --primary-soft:#e2f4f1;
+    --ok:#1f9d55; --ok-bg:#e6f6ec; --bad:#d64545; --bad-bg:#fdeaea;
+    --shadow:0 2px 10px rgba(20,30,60,.07);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#10141f; --card:#1a2030; --text:#e8ecf5; --muted:#9aa4bb; --border:#2b3350;
+      --primary:#3cc4b4; --primary-soft:#173430;
+      --ok:#4cc38a; --ok-bg:#15301f; --bad:#ff7b7b; --bad-bg:#3a1c1f;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+  header{padding:28px 16px 8px;text-align:center}
+  header h1{margin:0;font-size:clamp(1.3rem,4vw,1.9rem)}
+  header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+  main{max-width:820px;margin:0 auto;padding:0 16px 48px}
+
+  .menu{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;
+    margin:16px 0;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+  .frow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .flabel{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+    font-weight:700;flex:0 0 74px}
+  .fbtn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:7px 14px;
+    border-radius:999px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:.15s}
+  .fbtn:hover{border-color:var(--primary)}
+  .fbtn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .fbtn small{opacity:.75;font-weight:500;margin-left:4px}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .score{font-weight:600;color:var(--muted)}
+  .score b{color:var(--text)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px 14px;
+    border-radius:8px;font:inherit;cursor:pointer}
+  .btn:hover{border-color:var(--primary);color:var(--primary)}
+  .btn.main{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+  .btn.main:hover{color:#fff;opacity:.9}
+  .btn:disabled{opacity:.4;cursor:default}
+
+  .progress{height:6px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:14px}
+  .progress div{height:100%;background:var(--primary);transition:width .25s}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;
+    box-shadow:var(--shadow)}
+  .meta{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:6px}
+  .q{font-size:1.08rem;font-weight:600;margin:0 0 14px}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border);
+    background:var(--card);color:var(--text);padding:11px 13px;border-radius:10px;font:inherit;cursor:pointer;transition:.12s}
+  .opt:hover:not(:disabled){border-color:var(--primary);background:var(--primary-soft)}
+  .opt:disabled{cursor:default}
+  .opt .l{font-weight:700;color:var(--muted);min-width:18px}
+  .opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+  .opt.ok .l{color:var(--ok)}
+  .opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+  .opt.bad .l{color:var(--bad)}
+  .exp{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--primary-soft);font-size:.95rem}
+  .exp b{display:block;margin-bottom:2px}
+  .nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+
+  .flip{perspective:1400px;cursor:pointer;min-height:260px}
+  .flip-in{position:relative;width:100%;min-height:260px;transition:transform .45s;transform-style:preserve-3d}
+  .flip.on .flip-in{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+    padding:24px;border-radius:14px;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow);overflow:auto}
+  .face.back{transform:rotateY(180deg);background:var(--primary-soft);text-align:left;align-items:stretch}
+  .face .front-t{font-size:1.2rem;font-weight:700}
+  .face .hint{margin-top:14px;font-size:.8rem;color:var(--muted)}
+  .face .back-t{font-size:.98rem}
+  .face .back-h{font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+
+  .result{text-align:center}
+  .result .big{font-size:2.6rem;font-weight:800;margin:4px 0}
+  .wrong-list{text-align:left;margin-top:18px;display:flex;flex-direction:column;gap:10px}
+  .wrong-list .card{padding:14px}
+  .wrong-list .ans{color:var(--ok);font-weight:600;margin-top:4px}
+  .empty{text-align:center;color:var(--muted);padding:30px}
+  kbd{font-size:.75rem;border:1px solid var(--border);border-radius:4px;padding:0 4px}
+  .keys{font-size:.78rem;color:var(--muted);text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tópicos Avanzados en Finanzas</h1>
+  <p>Práctica para el 2do parcial</p>
+</header>
+<main>
+  <div class="menu">
+    <div class="frow"><span class="flabel">Unidad</span><div class="frow" id="units"></div></div>
+    <div class="frow"><span class="flabel">Modo</span><div class="frow" id="modes"></div></div>
+  </div>
+  <div id="app"></div>
+  <div class="keys" id="keys"></div>
+</main>
+
+<!-- ===== Contenido por unidad: cada bloque es el archivo del usuario sin cambios ===== -->
+<script>
+const UNIDADES = [];
+function registrarUnidad(numero, titulo, fn){ const d = fn(); UNIDADES.push({numero, titulo, mc:d.multipleChoice, fc:d.flashcards}); }
+</script>
+
+<script>
+registrarUnidad(9, "Valuación de negocios", function(){
+// Tópicos Avanzados en Finanzas - Unidad 9: Valuación de negocios
+// Contenido teórico: multiple choice + flashcards
+// Fuentes: Guía N° 9, Resolución Guía 9 (Excel), Apuntes 2° Parcial, CLASES TAF, Bibliografía (Ribeiro)
+// multipleChoice: "correcta" es el índice (0 a 3) de la opción correcta dentro de "opciones"
+
+const multipleChoice = [
+  {
+    "pregunta": "¿Qué principio de valuación sustenta el enfoque de mercado (múltiplos)?",
+    "opciones": [
+      "Principio de reemplazo",
+      "Principio de sustitución",
+      "Principio de beneficios futuros",
+      "Principio de alternativas"
+    ],
+    "correcta": 1,
+    "explicacion": "El enfoque de mercado se basa en el principio de sustitución: el valor de un activo tiende a ser determinado por el costo que se incurriría para adquirir un activo sustituto igualmente deseable o de características similares."
+  },
+  {
+    "pregunta": "¿Qué principio de valuación sustenta el enfoque de ingresos (flujo de fondos descontados)?",
+    "opciones": [
+      "Principio de alternativas",
+      "Principio de sustitución",
+      "Principio de reemplazo",
+      "Principio de beneficios futuros"
+    ],
+    "correcta": 3,
+    "explicacion": "El enfoque de ingresos se rige por el principio de beneficios futuros: el valor de un activo refleja los ingresos futuros esperados que se deriven de su propiedad."
+  },
+  {
+    "pregunta": "¿Qué principio de valuación sustenta el enfoque de activos netos (o de costos)?",
+    "opciones": [
+      "Principio de reemplazo",
+      "Principio de beneficios futuros",
+      "Principio de sustitución",
+      "Principio de alternativas"
+    ],
+    "correcta": 0,
+    "explicacion": "El enfoque de activos usa el principio de reemplazo: un comprador no pagará por un activo más que el costo necesario para reproducirlo o reemplazarlo por otro que le genere igual utilidad."
+  },
+  {
+    "pregunta": "¿Cuál de las siguientes características corresponde al PRECIO (y no al valor)?",
+    "opciones": [
+      "Es una representación actual de beneficios económicos futuros",
+      "Es no observable y subjetivo",
+      "Surge de una transacción consumada, es observable y objetivo",
+      "Cambia en el tiempo según las expectativas"
+    ],
+    "correcta": 2,
+    "explicacion": "El precio surge de una transacción consumada, acordada en circunstancias específicas; es observable y objetivo. El valor es una representación actual de beneficios económicos futuros, cambia en el tiempo, no es observable y es subjetivo."
+  },
+  {
+    "pregunta": "El valor de una empresa para un inversor particular, considerando sus características y el destino que dará a los activos, se denomina:",
+    "opciones": [
+      "Valor de mercado razonable",
+      "Valor de liquidación",
+      "Valor contable",
+      "Valor de inversión"
+    ],
+    "correcta": 3,
+    "explicacion": "El valor de inversión corresponde a un inversor específico. El valor de mercado razonable corresponde al inversor típico o marginal del mercado."
+  },
+  {
+    "pregunta": "¿Por qué el valor de mercado de las acciones puede diferir del precio que pagaría un comprador?",
+    "opciones": [
+      "Porque el valor de mercado siempre incluye un premio por control",
+      "Porque el precio depende de circunstancias particulares de cada comprador, como la complementariedad con sus operaciones o las oportunidades que genera la adquisición",
+      "Porque el precio se calcula siempre con el valor contable",
+      "Porque el valor de mercado no considera los flujos futuros"
+    ],
+    "correcta": 1,
+    "explicacion": "Cada comprador aprovecha en distinto grado los beneficios de la adquisición (sinergias, complementariedad), por lo que el precio que cada uno puede ofrecer también puede ser diferente."
+  },
+  {
+    "pregunta": "Según los mitos de las valoraciones, ¿cuál de estas afirmaciones es correcta?",
+    "opciones": [
+      "Como la metodología es cuantitativa, el valor es objetivo",
+      "Una valuación provee una estimación precisa de valor",
+      "La metodología es objetiva, pero está basada en el juicio profesional y en expectativas futuras",
+      "Cuanto más cuantitativo sea el modelo, mejor"
+    ],
+    "correcta": 2,
+    "explicacion": "Los tres mitos son falsos: el valor no es objetivo por ser cuantitativo (depende del juicio profesional), no hay valuaciones precisas y un modelo simple funciona mejor que uno complejo."
+  },
+  {
+    "pregunta": "¿Cuál de los siguientes NO es un método del enfoque de ingresos?",
+    "opciones": [
+      "Valor de liquidación",
+      "Equity Cash Flow",
+      "APV",
+      "Free Cash Flow"
+    ],
+    "correcta": 0,
+    "explicacion": "El enfoque de ingresos incluye Free Cash Flow, Capital Cash Flow, Equity Cash Flow, APV y Dividendos. El valor de liquidación (junto con el valor contable) pertenece al enfoque de activos netos."
+  },
+  {
+    "pregunta": "En el Free Cash Flow, el impuesto a las ganancias se calcula:",
+    "opciones": [
+      "Sobre el resultado antes de impuestos (EBIT menos intereses)",
+      "Sobre el EBIT, como si la empresa no tuviera deuda (impuesto operativo)",
+      "Sobre la utilidad neta",
+      "Sobre el EBITDA"
+    ],
+    "correcta": 1,
+    "explicacion": "En el FCF se aplica el impuesto operativo: la alícuota se aplica al resultado operativo (EBIT). Son impuestos hipotéticos, como si no existiera deuda; el ahorro impositivo de los intereses se refleja en el WACC."
+  },
+  {
+    "pregunta": "¿Con qué tasa se descuenta el Free Cash Flow y qué valor se obtiene?",
+    "opciones": [
+      "Con el Ke, y se obtiene el valor del equity",
+      "Con el WACC antes de impuestos, y se obtiene el valor de la deuda",
+      "Con el Kd, y se obtiene el valor de la empresa",
+      "Con el WACC después de impuestos, y se obtiene el valor de la empresa (activo operativo)"
+    ],
+    "correcta": 3,
+    "explicacion": "El FCF es el flujo operativo, independiente de la forma de financiación. Se descuenta al WACC después de impuestos y su valor presente es el activo operativo (valor de la empresa)."
+  },
+  {
+    "pregunta": "¿Qué diferencia principal tiene el Capital Cash Flow respecto del Free Cash Flow?",
+    "opciones": [
+      "Incluye el ahorro impositivo de los intereses, porque considera los impuestos efectivamente pagados",
+      "Resta las cancelaciones de deuda",
+      "No considera la inversión en Capex",
+      "Se descuenta al Ke"
+    ],
+    "correcta": 0,
+    "explicacion": "El CCF incluye el escudo fiscal de los intereses (impuestos reales), por eso suele ser mayor que el FCF. Se descuenta al WACC antes de impuestos, porque el ahorro ya está en el flujo."
+  },
+  {
+    "pregunta": "¿Con qué tasa se descuenta el Equity Cash Flow y qué valor se obtiene?",
+    "opciones": [
+      "WACC después de impuestos; valor de la empresa",
+      "Kd; valor de la deuda",
+      "Ke (costo del capital propio); valor del equity",
+      "WACC antes de impuestos; valor de deuda + equity"
+    ],
+    "correcta": 2,
+    "explicacion": "El ECF es el flujo para el accionista: descuenta intereses y cancelaciones de deuda y suma nueva deuda. Se descuenta al Ke y su valor presente es directamente el valor del equity."
+  },
+  {
+    "pregunta": "¿Cuál de estos elementos NO forma parte de los cinco elementos del método de Free Cash Flow según la guía?",
+    "opciones": [
+      "Período de planeamiento",
+      "Valor terminal",
+      "Activos y pasivos no operativos",
+      "Múltiplo de transacciones comparables"
+    ],
+    "correcta": 3,
+    "explicacion": "Los cinco elementos son: flujo de fondos proyectado, período de planeamiento, valor terminal, tasa de descuento y activos y pasivos no operativos."
+  },
+  {
+    "pregunta": "¿Cómo se define el período de planeamiento en una valuación por DCF?",
+    "opciones": [
+      "Siempre es de 5 años",
+      "En función del lapso necesario para que el flujo de fondos se normalice",
+      "Es el plazo de la deuda financiera",
+      "Es el plazo de recupero de la inversión"
+    ],
+    "correcta": 1,
+    "explicacion": "El período de planeamiento se define en función del lapso necesario para que el flujo de fondos se normalice; a partir de ahí se calcula el valor terminal."
+  },
+  {
+    "pregunta": "¿Cuál es la principal desventaja del modelo de Gordon para calcular el valor terminal?",
+    "opciones": [
+      "Es difícil de usar y técnicamente incorrecto",
+      "Combina el enfoque de mercado con el de ingresos",
+      "La sensibilidad a la estimación de una tasa de crecimiento sostenible a perpetuidad",
+      "Solo puede usarse para empresas que no tienen deuda"
+    ],
+    "correcta": 2,
+    "explicacion": "Gordon es de fácil uso y técnicamente correcto, pero es muy sensible a la tasa de crecimiento a perpetuidad: pequeños cambios generan grandes variaciones de valor, sobre todo cuando g se acerca a la tasa de descuento."
+  },
+  {
+    "pregunta": "¿Cuál es la principal desventaja de calcular el valor terminal con un múltiplo terminal?",
+    "opciones": [
+      "Que la combinación entre el Market Approach y el Income Approach no es necesariamente aceptada",
+      "Que los múltiplos son difíciles de obtener",
+      "Que no es usado por los bancos de inversión",
+      "Que no permite calcular el valor del equity"
+    ],
+    "correcta": 0,
+    "explicacion": "El múltiplo terminal es un híbrido entre enfoque de ingresos y de mercado, y esa combinación no es necesariamente aceptada. Además, hay que estimar el múltiplo apropiado para el final del período proyectado."
+  },
+  {
+    "pregunta": "¿Qué se toma como referencia para la tasa de crecimiento a perpetuidad?",
+    "opciones": [
+      "El crecimiento de las ventas del último año",
+      "La tasa de crecimiento de la economía en la que opera la compañía",
+      "La tasa libre de riesgo",
+      "El WACC"
+    ],
+    "correcta": 1,
+    "explicacion": "Ninguna firma puede crecer más rápido que la economía a perpetuidad. En la práctica se usa como referencia la tasa de crecimiento de la economía en la que opera, analizando también la industria y el ciclo de vida."
+  },
+  {
+    "pregunta": "Para llegar al valor del equity a partir del valor de las operaciones obtenido por DCF:",
+    "opciones": [
+      "Se multiplica por el beta",
+      "Se resta el patrimonio neto contable",
+      "Se suman los intereses de la deuda",
+      "Se suman los activos no operativos y se resta la deuda financiera"
+    ],
+    "correcta": 3,
+    "explicacion": "La suma de los flujos descontados y el valor terminal da el valor de las operaciones. Los activos no operativos se valúan por separado y se suman; para llegar al equity se resta la deuda financiera."
+  },
+  {
+    "pregunta": "Según la guía, ¿de dónde se deriva habitualmente la tasa libre de riesgo (Rf)?",
+    "opciones": [
+      "Del rendimiento de las Notas del Tesoro de EE.UU., siendo el plazo de 10 años el caso más usual",
+      "De la tasa de plazo fijo de los bancos locales",
+      "De la tasa de inflación esperada",
+      "Del rendimiento del índice S&P 500"
+    ],
+    "correcta": 0,
+    "explicacion": "La Rf se deriva del rendimiento de las Notas del Tesoro de EE.UU. a 10, 20 o 30 años, siendo 10 años el caso más usual."
+  },
+  {
+    "pregunta": "¿Cómo se mide la tasa de riesgo país (Rc) en el costo del capital propio?",
+    "opciones": [
+      "Con el beta de la empresa",
+      "Con la prima de riesgo de mercado",
+      "Con la sobretasa de interés observada en los títulos de deuda del gobierno de la jurisdicción donde opera el negocio",
+      "Con la inflación local"
+    ],
+    "correcta": 2,
+    "explicacion": "Para considerar los riesgos de la jurisdicción donde opera el negocio, se toma la sobretasa observada en el mercado para los títulos de deuda de ese gobierno."
+  },
+  {
+    "pregunta": "¿Por qué se desapalancan y reapalancan las betas observadas en el mercado?",
+    "opciones": [
+      "Porque las betas de mercado no miden el riesgo sistemático",
+      "Porque el beta debe ser siempre igual a 1",
+      "Porque así se elimina el riesgo país",
+      "Porque están apalancadas según la estructura de capital de cada comparable, y hay que llevarlas a la estructura objetivo de la empresa valuada"
+    ],
+    "correcta": 3,
+    "explicacion": "El beta mide el riesgo sistemático y está apalancado según la estructura de financiamiento de cada empresa. Se desapalanca para quitar ese efecto y se reapalanca con la estructura objetivo de la empresa a valuar."
+  },
+  {
+    "pregunta": "¿Qué representa el costo del capital ajeno (Kd) en la valuación?",
+    "opciones": [
+      "La tasa histórica de la deuda que ya tiene la empresa",
+      "El costo al cual la compañía podría obtener nuevo financiamiento de largo plazo",
+      "La tasa libre de riesgo más la prima de mercado",
+      "El rendimiento que piden los accionistas"
+    ],
+    "correcta": 1,
+    "explicacion": "El Kd representa el costo al cual la compañía podría obtener nuevo financiamiento de largo plazo."
+  },
+  {
+    "pregunta": "Si se aplica un múltiplo EV/EBITDA al EBITDA de la empresa, se obtiene:",
+    "opciones": [
+      "El valor del equity directamente",
+      "El valor de la deuda",
+      "El valor de la empresa (EV), al que hay que restarle la deuda para llegar al equity",
+      "La utilidad neta"
+    ],
+    "correcta": 2,
+    "explicacion": "EV/EBITDA es un múltiplo de valor compañía: el EBITDA es un resultado antes de intereses, así que el resultado es el EV. Para llegar al equity se resta la deuda."
+  },
+  {
+    "pregunta": "Si se aplica un múltiplo PER a la utilidad neta de la empresa, se obtiene:",
+    "opciones": [
+      "El valor del equity directamente",
+      "El valor de la empresa, al que hay que restarle la deuda",
+      "El EBITDA",
+      "El valor de liquidación"
+    ],
+    "correcta": 0,
+    "explicacion": "El PER se construye a partir de la ganancia para el accionista, por eso su numerador es la capitalización de mercado. Aplicarlo da directamente el valor del equity, sin restar deuda."
+  },
+  {
+    "pregunta": "¿Por qué en el múltiplo EV/EBIT el numerador es el valor de la empresa y no la capitalización de mercado?",
+    "opciones": [
+      "Porque el EBIT ya tiene restados los intereses",
+      "Porque el EBIT es un resultado antes de intereses, que corresponde a accionistas y acreedores",
+      "Porque el EBIT es del accionista",
+      "Porque la capitalización de mercado incluye la deuda"
+    ],
+    "correcta": 1,
+    "explicacion": "Si el múltiplo se estima a partir de un resultado antes de intereses (EBIT, EBITDA), el numerador es el valor compañía. Si se construye con la ganancia del accionista (PER), el numerador es la capitalización de mercado."
+  },
+  {
+    "pregunta": "Un múltiplo trailing es aquel que:",
+    "opciones": [
+      "Se construye con datos proyectados del año próximo",
+      "Se calcula con el promedio de las comparables",
+      "Solo se usa para transacciones de M&A",
+      "Se construye con datos históricos, y es el más utilizado por estar basado en información existente"
+    ],
+    "correcta": 3,
+    "explicacion": "El múltiplo trailing se basa en los datos históricos (los últimos conocidos). Es el más utilizado porque se apoya en información existente."
+  },
+  {
+    "pregunta": "¿Para qué le sirve al analista calcular el valor a través de diferentes métodos?",
+    "opciones": [
+      "Para confirmar su trabajo y llegar a un rango razonable de valor, ya que los enfoques son complementarios y no existen valuaciones precisas",
+      "Porque la normativa obliga a usar tres métodos",
+      "Para elegir siempre el valor más alto",
+      "Para reemplazar el DCF, que no es aceptado"
+    ],
+    "correcta": 0,
+    "explicacion": "Los enfoques son complementarios: el profesional se para en uno y usa el resto para desafiarse. El DCF depende de las proyecciones y del valor terminal; los múltiplos dependen de que las comparables sean similares. Combinarlos permite confirmar el trabajo y definir un rango."
+  },
+  {
+    "pregunta": "El premio por control se relaciona con:",
+    "opciones": [
+      "La falta de liquidez de las acciones",
+      "El riesgo país",
+      "La posibilidad de operar sobre las principales políticas de la compañía; su recíproco es el descuento por participación minoritaria",
+      "El costo de salir a cotizar en bolsa"
+    ],
+    "correcta": 2,
+    "explicacion": "El premio por control refleja el poder de decidir sobre las principales políticas de la compañía. Su recíproco es el descuento por participación minoritaria. No se refiere a liquidez sino a control."
+  },
+  {
+    "pregunta": "¿Qué determina, según Ribeiro, la mayor o menor aplicabilidad de una metodología de valuación?",
+    "opciones": [
+      "El tamaño de la deuda",
+      "La tasa impositiva",
+      "La cantidad de acciones en circulación",
+      "El grado de desarrollo de la empresa en su ciclo de vida"
+    ],
+    "correcta": 3,
+    "explicacion": "El grado de desarrollo de la empresa en su ciclo de vida determina qué metodología es más aplicable. No es lo mismo una industria que nace, que una madura o en declinación."
+  }
+];
+
+const flashcards = [
+  {
+    "frente": "Enfoque de mercado (múltiplos): definición y principio",
+    "dorso": "El valor se obtiene analizando precios de mercado de transacciones y/o cotizaciones bursátiles de compañías comparables, expresados como múltiplos de Ventas, EBITDA, etc. Se sustenta en el principio de sustitución."
+  },
+  {
+    "frente": "Principio de sustitución",
+    "dorso": "El valor de un activo tiende a ser determinado por el costo que se incurriría para adquirir un activo sustituto igualmente deseable. Empresas de similar tamaño, riesgo, ganancia y crecimiento deberían tener un valor muy próximo."
+  },
+  {
+    "frente": "Principio de reemplazo",
+    "dorso": "Un comprador prudente no pagará por un activo más que el costo necesario para reproducirlo o reemplazarlo por otro que le proporcione igual utilidad. Sustenta el enfoque de activos o costos."
+  },
+  {
+    "frente": "Principio de beneficios futuros",
+    "dorso": "El valor de un activo refleja los beneficios económicos futuros esperados derivados de su propiedad. Los logros pasados no son relevantes. Sustenta el enfoque de ingresos."
+  },
+  {
+    "frente": "Principio de alternativas",
+    "dorso": "En toda compraventa de una empresa, comprador y vendedor tienen alternativas: ninguno está forzado a realizar la transacción. Sin alternativas no opera el mecanismo de mercado y no se puede determinar un valor razonable."
+  },
+  {
+    "frente": "Los tres enfoques de valuación y sus métodos",
+    "dorso": "Ingresos (beneficios futuros): Free Cash Flow, Capital Cash Flow, Equity Cash Flow, APV, Dividendos. Mercado (sustitución): múltiplos de mercado y de transacciones. Activos o costos (reemplazo): valor contable, valor contable ajustado, valor de liquidación."
+  },
+  {
+    "frente": "Precio vs. valor",
+    "dorso": "Precio: transacción consumada, acordado en circunstancias específicas, observable, objetivo. Valor: representación actual de beneficios económicos futuros, cambia en el tiempo, no observable, subjetivo. Caro y barato son términos que relacionan precio y valor."
+  },
+  {
+    "frente": "Valor de inversión vs. valor de mercado razonable",
+    "dorso": "Valor de inversión: valor para un inversor particular, considerando sus características y el destino que dará a los activos. Valor de mercado razonable: valor para el inversor típico o marginal, es decir, el precio esperado en la próxima transacción."
+  },
+  {
+    "frente": "Los tres mitos de las valoraciones",
+    "dorso": "1) Como es cuantitativa, el valor es objetivo: falso, se basa en juicio profesional y expectativas. 2) Provee una estimación precisa: no hay valuaciones precisas. 3) Cuanto más cuantitativo el modelo, mejor: un modelo simple funciona mejor que uno complejo."
+  },
+  {
+    "frente": "Los 5 elementos del método Free Cash Flow",
+    "dorso": "1) Flujo de fondos proyectado. 2) Período de planeamiento. 3) Valor terminal. 4) Tasa de descuento. 5) Activos y pasivos no operativos."
+  },
+  {
+    "frente": "Período de planeamiento",
+    "dorso": "Se define en función del lapso necesario para que el flujo de fondos se normalice."
+  },
+  {
+    "frente": "Free Cash Flow: fórmula, tasa y resultado",
+    "dorso": "EBIT − Impuesto a las ganancias (operativo, EBIT × t) = Subtotal; + Depreciaciones y Amortizaciones − Inversión Capex − Necesidad de capital de trabajo. Es independiente de la financiación. Se descuenta al WACC después de impuestos y da el valor de la empresa (activo operativo)."
+  },
+  {
+    "frente": "Capital Cash Flow: qué es, tasa y resultado",
+    "dorso": "Flujo para acreedores y accionistas que considera los impuestos efectivamente pagados, por lo que incluye el ahorro impositivo de los intereses (CCF = FCF + Intereses × t). Se descuenta al WACC antes de impuestos y da el valor de deuda + equity."
+  },
+  {
+    "frente": "Equity Cash Flow: qué es, tasa y resultado",
+    "dorso": "Flujo para el accionista: incorpora intereses, ahorro impositivo, cancelaciones de deuda y nueva deuda (ECF = FCF − Intereses × (1 − t) + Variación de deuda). Se descuenta al Ke y da directamente el valor del equity."
+  },
+  {
+    "frente": "WACC (CPPC) después y antes de impuestos",
+    "dorso": "Después de impuestos (para FCF): WACC = Wd × Kd × (1 − t) + Wc × Ke. Antes de impuestos (para CCF): Wd × Kd + Wc × Ke. Wd y Wc son las proporciones financiadas con capital ajeno y propio."
+  },
+  {
+    "frente": "Costo del capital propio (CAPM de la guía)",
+    "dorso": "Kc = Rf + Rc + (Rm − Rf) × Beta. Rf: Notas del Tesoro de EE.UU. (10 años, lo más usual). Rc: sobretasa de los títulos del gobierno de la jurisdicción. (Rm − Rf): prima de riesgo de mercado. Beta: riesgo sistemático."
+  },
+  {
+    "frente": "Desapalancar y reapalancar el beta (fórmula de la resolución de la cátedra)",
+    "dorso": "Desapalancar: βu = βL / [1 + (1 − t) × D/E]. Reapalancar con la estructura objetivo: βL = βu × [1 + (1 − t) × D/E]. Si te dan D/A, pasarlo a D/E = (D/A) / (1 − D/A)."
+  },
+  {
+    "frente": "Costo del capital ajeno (Kd)",
+    "dorso": "Representa el costo al cual la compañía podría obtener nuevo financiamiento de largo plazo."
+  },
+  {
+    "frente": "Valor terminal: qué es y cómo puede calcularse",
+    "dorso": "Refleja el valor del negocio luego de finalizado el período proyectado. Puede calcularse por capitalización de ganancias, capitalización del flujo de fondos (Gordon), valor neto de los activos, valor de liquidación o múltiplo terminal. Suele representar una gran parte del valor total."
+  },
+  {
+    "frente": "Modelo de Gordon (valor terminal): fórmula, ventajas y desventajas",
+    "dorso": "VT = FCF × (1 + g) / (WACC − g); sin crecimiento: VT = FCF / WACC. Ventajas: fácil de usar y técnicamente correcto. Desventaja: sensibilidad a la tasa de crecimiento a perpetuidad. Supuestos: consistencia entre depreciación e inversiones, y capital de trabajo acorde al crecimiento."
+  },
+  {
+    "frente": "Múltiplo terminal: ventajas y desventajas",
+    "dorso": "Múltiplo de mercado aplicado sobre Ventas, EBITDA, etc. al final del período proyectado (híbrido entre Income y Market Approach). Ventajas: usado por bancos de inversión, múltiplos fácilmente obtenibles, equivalentes a 1/(k − g). Desventajas: la combinación de enfoques no es necesariamente aceptada y hay que estimar el múltiplo apropiado para el final del período."
+  },
+  {
+    "frente": "Sensibilidad del DCF",
+    "dorso": "El DCF es muy sensible a los inputs del valor terminal. Pequeños cambios en el crecimiento a perpetuidad generan grandes variaciones de valor, y la sensibilidad crece cuando la tasa de crecimiento se acerca a la tasa de descuento."
+  },
+  {
+    "frente": "Tasa de crecimiento a perpetuidad: referencia",
+    "dorso": "Ninguna firma puede crecer más rápido que la economía a perpetuidad. Se usa como referencia la tasa de crecimiento de la economía en la que opera la compañía, analizando también la industria (líder vs. seguidor) y el ciclo de vida del negocio."
+  },
+  {
+    "frente": "Arribando al valor (income approach)",
+    "dorso": "Flujos descontados + valor terminal = valor de las operaciones. Los activos no operativos se valúan por separado y se suman. Para estimar el valor del patrimonio neto se resta la deuda financiera."
+  },
+  {
+    "frente": "Múltiplos de valor compañía vs. múltiplos de equity",
+    "dorso": "Valor compañía (EV = capitalización + deuda): EV/Ventas, EV/EBITDA, EV/EBIT, porque son resultados antes de intereses; al aplicarlos se obtiene el EV y se resta la deuda. Equity (capitalización): PER (precio/utilidad) y P/BV (precio/patrimonio neto); al aplicarlos se obtiene el equity directo."
+  },
+  {
+    "frente": "Múltiplo trailing y uso de la mediana",
+    "dorso": "Trailing: construido con datos históricos; es el más utilizado por basarse en información existente. Con varias comparables, la guía usa la mediana, que no se ve afectada por valores extremos."
+  },
+  {
+    "frente": "¿Por qué combinar DCF y múltiplos?",
+    "dorso": "Los enfoques son complementarios y no hay valuaciones precisas. El DCF depende de proyecciones y del valor terminal; los múltiplos reflejan lo que paga el mercado pero dependen de que las comparables sean similares. Combinarlos permite confirmar el trabajo y llegar a un rango razonable de valor."
+  },
+  {
+    "frente": "Descuento por falta de liquidez y premio por control",
+    "dorso": "Descuento por falta de liquidez: reduce el valor cuando las acciones no pueden venderse fácilmente. Premio por control: refleja el poder de decidir sobre las principales políticas de la compañía; su recíproco es el descuento por participación minoritaria. Cuando se aplican ambos, el efecto es multiplicativo."
+  },
+  {
+    "frente": "Propósitos de una valuación",
+    "dorso": "M&A y transacciones, cumplimiento de normas US GAAP / IFRS, respaldo ante organismos de control, business plan, estrategias de expansión, reestructuraciones, resolución de disputas y obtención de financiamiento."
+  },
+  {
+    "frente": "Métodos y ciclo de vida",
+    "dorso": "El grado de desarrollo de la empresa en su ciclo de vida determina qué metodología es más aplicable. Para una transacción no se usa un solo enfoque: según el ciclo de vida, unos enfoques toman más relevancia que otros."
+  }
+];
+return { multipleChoice, flashcards };
+});
+</script>
+
+<!-- ===== App ===== -->
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const LETRAS = "ABCD";
+
+UNIDADES.sort((a, b) => a.numero - b.numero);
+const state = { unidad: "todas", modo: "mc" };
+let ses = null;
+
+function pool(kind){
+  const us = state.unidad === "todas" ? UNIDADES : UNIDADES.filter(u => u.numero === state.unidad);
+  return us.flatMap(u => u[kind].map(x => ({ ...x, unidad: u.numero })));
+}
+
+function renderMenu(){
+  const tot = k => UNIDADES.reduce((s, u) => s + u[k].length, 0);
+  const key = state.modo === "mc" ? "mc" : "fc";
+  const ub = [{ id: "todas", label: "Todas", n: tot(key) }]
+    .concat(UNIDADES.map(u => ({ id: u.numero, label: "U" + u.numero + " · " + u.titulo, n: u[key].length })));
+  $("#units").innerHTML = (UNIDADES.length > 1 ? ub : ub.slice(1)).map(b =>
+    `<button class="fbtn ${state.unidad === b.id || (UNIDADES.length === 1) ? "active" : ""}" data-u="${b.id}">${esc(b.label)}<small>${b.n}</small></button>`).join("");
+  $("#modes").innerHTML = [["mc", "Multiple choice"], ["fc", "Flashcards"]].map(([id, l]) =>
+    `<button class="fbtn ${state.modo === id ? "active" : ""}" data-m="${id}">${l}</button>`).join("");
+  document.querySelectorAll("[data-u]").forEach(b => b.onclick = () => { const v = b.dataset.u; state.unidad = v === "todas" ? v : +v; start(); });
+  document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { state.modo = b.dataset.m; start(); });
+}
+
+function start(items){
+  renderMenu();
+  if (state.modo === "mc") startMC(items); else startFC(items);
+}
+
+/* ---------- Multiple choice ---------- */
+function startMC(items){
+  const qs = shuffle(items || pool("mc")).map(q => {
+    const order = shuffle([0, 1, 2, 3].slice(0, q.opciones.length));
+    return { ...q, order, picked: null };
+  });
+  ses = { kind: "mc", qs, i: 0 };
+  $("#keys").innerHTML = "Teclado: <kbd>1</kbd>–<kbd>4</kbd> o <kbd>A</kbd>–<kbd>D</kbd> para responder · <kbd>Enter</kbd> / <kbd>→</kbd> siguiente";
+  drawMC();
+}
+
+function drawMC(){
+  const { qs, i } = ses;
+  if (!qs.length) { $("#app").innerHTML = `<div class="card empty">No hay preguntas cargadas para esta selección.</div>`; return; }
+  if (i >= qs.length) return drawMCResult();
+  const q = qs[i];
+  const answered = qs.filter(x => x.picked !== null);
+  const ok = answered.filter(x => x.order[x.picked] === x.correcta).length;
+  const done = q.picked !== null;
+  const opts = q.order.map((orig, pos) => {
+    let cls = "";
+    if (done) { if (orig === q.correcta) cls = "ok"; else if (pos === q.picked) cls = "bad"; }
+    return `<button class="opt ${cls}" data-p="${pos}" ${done ? "disabled" : ""}><span class="l">${LETRAS[pos]}</span><span>${esc(q.opciones[orig])}</span></button>`;
+  }).join("");
+  const right = done && q.order[q.picked] === q.correcta;
+  $("#app").innerHTML = `
+    <div class="toolbar">
+      <div class="score">Pregunta <b>${i + 1}</b> de ${qs.length} · Correctas <b>${ok}</b>/${answered.length}</div>
+      <div class="actions"><button class="btn" id="restart">Reiniciar</button></div>
+    </div>
+    <div class="progress"><div style="width:${(answered.length / qs.length) * 100}%"></div></div>
+    <div class="card">
+      <div class="meta">Unidad ${q.unidad}</div>
+      <p class="q">${esc(q.pregunta)}</p>
+      <div class="opts">${opts}</div>
+      ${done ? `<div class="exp"><b style="color:var(--${right ? "ok" : "bad"})">${right ? "¡Correcto!" : "Incorrecto"}</b>${esc(q.explicacion)}</div>` : ""}
+      <div class="nav">
+        <button class="btn" id="prev" ${i === 0 ? "disabled" : ""}>← Anterior</button>
+        <button class="btn main" id="next" ${done ? "" : "disabled"}>${i === qs.length - 1 ? "Ver resultado" : "Siguiente →"}</button>
+      </div>
+    </div>`;
+  document.querySelectorAll(".opt").forEach(b => b.onclick = () => pickMC(+b.dataset.p));
+  $("#prev").onclick = () => { ses.i--; drawMC(); };
+  $("#next").onclick = () => { ses.i++; drawMC(); };
+  $("#restart").onclick = () => start();
+}
+
+function pickMC(pos){
+  const q = ses.qs[ses.i];
+  if (q.picked !== null || pos >= q.order.length) return;
+  q.picked = pos; drawMC();
+}
+
+function drawMCResult(){
+  const { qs } = ses;
+  const wrong = qs.filter(q => q.order[q.picked] !== q.correcta);
+  const ok = qs.length - wrong.length;
+  const pct = Math.round(ok / qs.length * 100);
+  $("#app").innerHTML = `
+    <div class="card result">
+      <div class="meta">Resultado</div>
+      <div class="big" style="color:var(--${pct >= 60 ? "ok" : "bad"})">${pct}%</div>
+      <div>${ok} de ${qs.length} correctas</div>
+      <div class="nav" style="justify-content:center">
+        ${wrong.length ? `<button class="btn main" id="retry">Repetir las ${wrong.length} que erré</button>` : ""}
+        <button class="btn" id="again">Empezar de nuevo</button>
+      </div>
+      ${wrong.length ? `<div class="wrong-list">${wrong.map(q => `
+        <div class="card"><div class="meta">Unidad ${q.unidad}</div><b>${esc(q.pregunta)}</b>
+        <div class="ans">✓ ${esc(q.opciones[q.correcta])}</div>
+        <div style="color:var(--muted);font-size:.9rem;margin-top:4px">${esc(q.explicacion)}</div></div>`).join("")}</div>` : ""}
+    </div>`;
+  if (wrong.length) $("#retry").onclick = () => startMC(wrong.map(({ order, picked, ...q }) => q));
+  $("#again").onclick = () => start();
+}
+
+/* ---------- Flashcards ---------- */
+function startFC(items){
+  ses = { kind: "fc", cards: shuffle(items || pool("fc")), i: 0, flipped: false, miss: [], know: 0 };
+  $("#keys").innerHTML = "Teclado: <kbd>Espacio</kbd> dar vuelta · <kbd>1</kbd> no la sabía · <kbd>2</kbd> la sabía";
+  drawFC();
+}
+
+function drawFC(){
+  const s = ses;
+  if (!s.cards.length) { $("#app").innerHTML = `<div class="card empty">No hay flashcards cargadas para esta selección.</div>`; return; }
+  if (s.i >= s.cards.length) return drawFCResult();
+  const c = s.cards[s.i];
+  $("#app").innerHTML = `
+    <div class="toolbar">
+      <div class="score">Tarjeta <b>${s.i + 1}</b> de ${s.cards.length} · La sabía <b>${s.know}</b> · A repasar <b>${s.miss.length}</b></div>
+      <div class="actions"><button class="btn" id="restart">Mezclar de nuevo</button></div>
+    </div>
+    <div class="progress"><div style="width:${(s.i / s.cards.length) * 100}%"></div></div>
+    <div class="flip ${s.flipped ? "on" : ""}" id="flip">
+      <div class="flip-in">
+        <div class="face"><div class="meta">Unidad ${c.unidad}</div><div class="front-t">${esc(c.frente)}</div><div class="hint">Tocá para ver la respuesta</div></div>
+        <div class="face back"><div class="back-h">${esc(c.frente)}</div><div class="back-t">${esc(c.dorso)}</div></div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="miss" ${s.flipped ? "" : "disabled"}>✗ No la sabía</button>
+      <button class="btn main" id="know" ${s.flipped ? "" : "disabled"}>✓ La sabía</button>
+    </div>`;
+  fitFlip();
+  $("#flip").onclick = flipFC;
+  $("#miss").onclick = () => rateFC(false);
+  $("#know").onclick = () => rateFC(true);
+  $("#restart").onclick = () => start();
+}
+
+function fitFlip(){
+  const faces = document.querySelectorAll(".face");
+  let h = 260;
+  faces.forEach(f => { f.style.position = "relative"; h = Math.max(h, f.scrollHeight); f.style.position = ""; });
+  $(".flip-in").style.minHeight = $(".flip").style.minHeight = h + "px";
+}
+
+function flipFC(){
+  ses.flipped = !ses.flipped;
+  $("#flip").classList.toggle("on", ses.flipped);
+  $("#miss").disabled = $("#know").disabled = !ses.flipped;
+}
+
+function rateFC(knew){
+  if (!ses.flipped) return;
+  const c = ses.cards[ses.i];
+  if (knew) ses.know++; else ses.miss.push(c);
+  ses.i++; ses.flipped = false; drawFC();
+}
+
+function drawFCResult(){
+  const s = ses;
+  $("#app").innerHTML = `
+    <div class="card result">
+      <div class="meta">Ronda terminada</div>
+      <div class="big" style="color:var(--ok)">${s.know}/${s.cards.length}</div>
+      <div>${s.miss.length ? `Te quedaron ${s.miss.length} para repasar.` : "¡Las sabías todas!"}</div>
+      <div class="nav" style="justify-content:center">
+        ${s.miss.length ? `<button class="btn main" id="retry">Repasar las ${s.miss.length} que no sabía</button>` : ""}
+        <button class="btn" id="again">Empezar de nuevo</button>
+      </div>
+    </div>`;
+  if (s.miss.length) $("#retry").onclick = () => startFC(s.miss);
+  $("#again").onclick = () => start();
+}
+
+/* ---------- Teclado ---------- */
+document.addEventListener("keydown", e => {
+  if (!ses || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (ses.kind === "mc") {
+    const q = ses.qs[ses.i];
+    if (!q) return;
+    const idx = "1234".indexOf(k) >= 0 ? "1234".indexOf(k) : "abcd".indexOf(k);
+    if (idx >= 0 && q.picked === null) pickMC(idx);
+    else if ((k === "enter" || k === "arrowright") && q.picked !== null) { ses.i++; drawMC(); }
+    else if (k === "arrowleft" && ses.i > 0) { ses.i--; drawMC(); }
+  } else {
+    if (ses.i >= ses.cards.length) return;
+    if (k === " " || k === "enter") { e.preventDefault(); flipFC(); }
+    else if (k === "1") rateFC(false);
+    else if (k === "2") rateFC(true);
+  }
+});
+
+if (UNIDADES.length === 1) state.unidad = UNIDADES[0].numero;
+start();
+</script>
+</body>
+</html>
